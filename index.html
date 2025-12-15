@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-    <title>Flip Video Player</title>
+    <title>Video Denah Jogja</title>
 
     <style>
         * {
@@ -176,65 +176,73 @@
         </div>
     </div>
 
-    <script>
-        const player = document.getElementById("player");
-        const vid = document.getElementById("vid");
-        const btn = document.getElementById("toggle");
-        const seek = document.getElementById("seek");
-        const fsBtn = document.getElementById("fs");
+<script>
+  const player = document.getElementById("player");
+  const vid    = document.getElementById("vid");
+  const btn    = document.getElementById("toggle");
+  const seek   = document.getElementById("seek");
+  const fsBtn  = document.getElementById("fs");
 
-        function updateBtn() { btn.textContent = vid.paused ? "Play" : "Pause"; }
+  let firstPlay = true;
 
-        // Play/Pause
-        btn.onclick = async () => {
-            if (vid.paused) await vid.play();
-            else vid.pause();
-            updateBtn();
-        };
-        vid.onplay = updateBtn;
-        vid.onpause = updateBtn;
+  function updateBtn(){
+    btn.textContent = vid.paused ? "Play" : "Pause";
+  }
 
-        // Timeline update
-        vid.ontimeupdate = () => {
-            if (!vid.duration) return;
-            const p = (vid.currentTime / vid.duration) * 100;
-            seek.value = p;
-            seek.style.background =
-                `linear-gradient(to right,#4ade80 0%,#4ade80 ${p}%,rgba(255,255,255,.25) ${p}%)`;
-        };
+  btn.onclick = async () => {
+    try {
+      if (vid.paused) {
+        await vid.play();
 
-        // Seek
-        seek.oninput = () => {
-            if (!vid.duration) return;
-            vid.currentTime = (seek.value / 100) * vid.duration;
-        };
+        // ⬇️ fullscreen otomatis saat play pertama
+        if (firstPlay) {
+          firstPlay = false;
 
-        // Fullscreen (player container)
-        function isFullscreen() {
-            return document.fullscreenElement === player;
+          if (!document.fullscreenElement) {
+            await player.requestFullscreen();
+          }
         }
+      } else {
+        vid.pause();
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    updateBtn();
+  };
 
-        async function toggleFullscreen() {
-            try {
-                if (!document.fullscreenElement) {
-                    await player.requestFullscreen();
-                } else {
-                    await document.exitFullscreen();
-                }
-            } catch (e) {
-                console.error(e);
-                // fallback (iOS Safari lama kadang cuma video fullscreen)
-                if (vid.requestFullscreen) vid.requestFullscreen();
-                else if (vid.webkitEnterFullscreen) vid.webkitEnterFullscreen();
-            }
-        }
+  // timeline
+  vid.ontimeupdate = () => {
+    if (!vid.duration) return;
+    const p = (vid.currentTime / vid.duration) * 100;
+    seek.value = p;
+    seek.style.background =
+      `linear-gradient(to right,#4ade80 0%,#4ade80 ${p}%,rgba(255,255,255,.25) ${p}%)`;
+  };
 
-        fsBtn.onclick = toggleFullscreen;
+  seek.oninput = () => {
+    if (!vid.duration) return;
+    vid.currentTime = (seek.value / 100) * vid.duration;
+  };
 
-        document.addEventListener("fullscreenchange", () => {
-            fsBtn.textContent = isFullscreen() ? "Exit Fullscreen" : "Fullscreen";
-        });
-    </script>
+  // update tombol
+  vid.onplay = updateBtn;
+  vid.onpause = updateBtn;
+
+  // tombol fullscreen manual tetap ada
+  fsBtn.onclick = async () => {
+    if (!document.fullscreenElement) {
+      await player.requestFullscreen();
+    } else {
+      await document.exitFullscreen();
+    }
+  };
+
+  document.addEventListener("fullscreenchange", () => {
+    fsBtn.textContent = document.fullscreenElement ? "Exit Fullscreen" : "Fullscreen";
+  });
+</script>
+
 
 </body>
 
